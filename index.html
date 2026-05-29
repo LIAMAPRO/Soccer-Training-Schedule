@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soccer Training Schedule</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a1628;
+      color: #e8edf5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a3a2a 0%, #0d5c2e 100%);
+      border-bottom: 3px solid #2ecc71;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header .logo { font-size: 2.2rem; }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    header p { color: #a8d5b5; font-size: 0.9rem; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .config-panel {
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .config-panel h2 {
+      font-size: 1.1rem;
+      color: #2ecc71;
+      margin-bottom: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: #8baac9;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-group select,
+    .form-group input[type="number"] {
+      width: 100%;
+      background: #0a1628;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      color: #e8edf5;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .form-group select:focus,
+    .form-group input[type="number"]:focus {
+      outline: none;
+      border-color: #2ecc71;
+    }
+
+    .days-grid {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .day-btn {
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid #1e3a5f;
+      background: #0a1628;
+      color: #8baac9;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .day-btn.active {
+      background: #2ecc71;
+      border-color: #2ecc71;
+      color: #0a1628;
+      font-weight: 700;
+    }
+
+    /* Per-day focus assignment */
+    .daily-focus-section {
+      background: rgba(10, 22, 40, 0.6);
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .daily-focus-header {
+      font-size: 0.82rem;
+      color: #8baac9;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.7rem;
+    }
+
+    .daily-focus-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.35rem 0;
+    }
+
+    .daily-focus-row + .daily-focus-row {
+      border-top: 1px solid rgba(30, 58, 95, 0.5);
+    }
+
+    .day-focus-label {
+      font-size: 0.88rem;
+      color: #e8edf5;
+      font-weight: 600;
+      min-width: 95px;
+    }
+
+    .focus-select {
+      flex: 1;
+      background: #0a1628;
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      color: #e8edf5;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      appearance: none;
+      transition: border-color 0.2s;
+    }
+
+    .focus-select:focus {
+      outline: none;
+      border-color: #2ecc71;
+    }
+
+    .focus-select option { background: #112240; }
+
+    .generate-btn {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      border: none;
+      border-radius: 10px;
+      color: #0a1628;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .generate-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .generate-btn:active { transform: translateY(0); }
+
+    .schedule-output { display: none; }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .week-nav h2 { font-size: 1.2rem; color: #e8edf5; }
+
+    .nav-btn {
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      color: #8baac9;
+      padding: 0.4rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover { border-color: #2ecc71; color: #2ecc71; }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 800px) {
+      .week-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .day-card {
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 0.9rem;
+      min-height: 200px;
+      transition: border-color 0.2s;
+    }
+
+    .day-card.training-day { border-top: 3px solid #2ecc71; }
+    .day-card.rest-day { border-top: 3px solid #2c3e7a; }
+
+    .day-card .day-name {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8baac9;
+      margin-bottom: 0.2rem;
+    }
+
+    .day-card .day-date {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #e8edf5;
+      margin-bottom: 0.7rem;
+    }
+
+    .day-card.today .day-date {
+      color: #2ecc71;
+    }
+
+    .session-block {
+      background: rgba(46, 204, 113, 0.08);
+      border-left: 3px solid #2ecc71;
+      border-radius: 0 6px 6px 0;
+      padding: 0.5rem 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .session-block .session-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .session-block .session-name {
+      font-size: 0.85rem;
+      color: #e8edf5;
+      margin: 0.15rem 0;
+      font-weight: 600;
+    }
+
+    .session-block .session-duration {
+      font-size: 0.75rem;
+      color: #8baac9;
+      margin-bottom: 0.3rem;
+    }
+
+    .drills-list {
+      list-style: none;
+      margin-top: 0.3rem;
+    }
+
+    .drills-list li {
+      font-size: 0.75rem;
+      color: #8baac9;
+      padding: 0.12rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.3rem;
+      line-height: 1.3;
+    }
+
+    .drills-list li::before {
+      content: '•';
+      flex-shrink: 0;
+    }
+
+    .drills-list.training li::before { color: #2ecc71; }
+    .drills-list.recovery-drills li::before { color: #7f8c8d; }
+
+    /* Recovery day card */
+    .recovery-block {
+      background: rgba(127, 140, 141, 0.08);
+      border-left: 3px solid #7f8c8d;
+      border-radius: 0 6px 6px 0;
+      padding: 0.5rem 0.6rem;
+    }
+
+    .recovery-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #95a5a6;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .recovery-name {
+      font-size: 0.82rem;
+      color: #bdc3c7;
+      margin: 0.15rem 0;
+      font-weight: 600;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat { text-align: center; }
+    .stat .val { font-size: 1.4rem; font-weight: 700; color: #2ecc71; }
+    .stat .lbl { font-size: 0.75rem; color: #8baac9; text-transform: uppercase; }
+
+    .print-btn {
+      background: transparent;
+      border: 1px solid #2ecc71;
+      color: #2ecc71;
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+
+    .print-btn:hover { background: rgba(46, 204, 113, 0.1); }
+
+    @media print {
+      body { background: white; color: black; }
+      header { background: #1a3a2a; print-color-adjust: exact; }
+      .config-panel, .generate-btn, .print-btn, .nav-btn { display: none !important; }
+      .schedule-output { display: block !important; }
+      .day-card { border: 1px solid #ccc; background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">⚽</span>
+  <div>
+    <h1>Soccer Training Schedule</h1>
+    <p>Build your personalized weekly training plan</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Config Panel -->
+  <div class="config-panel">
+    <h2>Configure Your Schedule</h2>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Skill Level</label>
+        <select id="skillLevel">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="elite">Elite / Competitive</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Session Duration (minutes)</label>
+        <input type="number" id="sessionDuration" value="90" min="30" max="180" step="15">
+      </div>
+
+      <div class="form-group">
+        <label>Season Phase</label>
+        <select id="seasonPhase">
+          <option value="preseason">Pre-Season</option>
+          <option value="inseason" selected>In-Season</option>
+          <option value="offseason">Off-Season</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Position</label>
+        <select id="position">
+          <option value="all" selected>All / General</option>
+          <option value="goalkeeper">Goalkeeper</option>
+          <option value="defender">Defender</option>
+          <option value="midfielder">Midfielder</option>
+          <option value="forward">Forward / Striker</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div style="margin-top:1.2rem">
+      <div class="form-group" style="margin-bottom:0.8rem">
+        <label>Soccer / Training Days</label>
+        <div class="days-grid" id="daysGrid">
+          <span class="day-btn" data-day="0">Sun</span>
+          <span class="day-btn active" data-day="1">Mon</span>
+          <span class="day-btn" data-day="2">Tue</span>
+          <span class="day-btn active" data-day="3">Wed</span>
+          <span class="day-btn" data-day="4">Thu</span>
+          <span class="day-btn active" data-day="5">Fri</span>
+          <span class="day-btn" data-day="6">Sat</span>
+        </div>
+      </div>
+
+      <!-- Per-day focus assignment -->
+      <div class="daily-focus-section" id="dailyFocusSection" style="display:none">
+        <div class="daily-focus-header">Focus for Each Soccer Day</div>
+        <div id="dailyFocusGrid"></div>
+      </div>
+
+    </div>
+
+    <button class="generate-btn" onclick="generateSchedule()">Generate Training Schedule</button>
+  </div>
+
+  <!-- Schedule Output -->
+  <div class="schedule-output" id="scheduleOutput">
+    <div class="week-nav">
+      <button class="nav-btn" onclick="changeWeek(-1)">&#8592; Prev Week</button>
+      <h2 id="weekLabel"></h2>
+      <button class="nav-btn" onclick="changeWeek(1)">Next Week &#8594;</button>
+    </div>
+
+    <div class="stats-bar" id="statsBar"></div>
+
+    <div class="week-grid" id="weekGrid"></div>
+
+    <div style="margin-top:1.2rem; text-align:right">
+      <button class="print-btn" onclick="window.print()">Print Schedule</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Data ────────────────────────────────────────────────────────────────────
+
+  const SESSIONS = {
+    technical: {
+      label: 'Technical',
+      color: '#2ecc71',
+      sessions: [
+        {
+          name: 'Ball Mastery & Dribbling',
+          drills: [
+            'Cone dribbling circuits — 2 min each pattern',
+            'Ball juggling challenge (beat your record)',
+            'Inside/outside cuts at pace through gates',
+            '1v1 skill moves: step-over, elastico, Cruyff turn'
+          ]
+        },
+        {
+          name: 'First Touch & Close Control',
+          drills: [
+            'Wall passes with sharp directional first touch',
+            'Aerial control: thigh, chest, then drive forward',
+            'Receiving under pressure — 2v1 grid drill',
+            'Figure-8 dribbling around tight cones'
+          ]
+        },
+        {
+          name: 'Crossing & Wide Play',
+          drills: [
+            'Whipped crosses from byline — near & far post',
+            'Pull-back deliveries to penalty spot (10 reps)',
+            'Driven low crosses into the box',
+            'Overlap run + cross combination (pairs)'
+          ]
+        },
+        {
+          name: 'Speed Dribbling Circuit',
+          drills: [
+            'Speed ladder footwork — 3 different patterns',
+            'Quick feet through tight gates at full pace',
+            '30m dribble sprint with ball control finish',
+            'Change-of-direction on coach signal'
+          ]
+        },
+      ]
+    },
+    passing: {
+      label: 'Passing',
+      color: '#f39c12',
+      sessions: [
+        {
+          name: 'Short Passing & Combinations',
+          drills: [
+            'Rondo 4v1 — max 2 touches (10 min)',
+            'Wall-pass triangle combinations (3-man)',
+            'One-touch passing square drill (4 cones)',
+            'Play out from the back: GK + 4 defenders'
+          ]
+        },
+        {
+          name: 'Long Passing & Switching Play',
+          drills: [
+            'Driven 30-yard passes to accuracy target',
+            'Switch of play across the full width (pairs)',
+            'Lofted balls over a simulated defensive line',
+            'Half-volley pass technique — both feet'
+          ]
+        },
+        {
+          name: 'Possession & Rondo',
+          drills: [
+            '5v2 rondo — max 3 touches per player',
+            '8v4 keep-away in large grid (no time limit)',
+            'Directional rondo: score by dribbling out',
+            'Breaking the press: quick 1-2 combinations'
+          ]
+        },
+        {
+          name: 'Through-Balls & Penetration',
+          drills: [
+            'Splitting the defense with a 1-2-through pattern',
+            'Diagonal passes into forward channels',
+            'Weighted through-ball into a runners path',
+            'Final-third combination play into a finish'
+          ]
+        },
+      ]
+    },
+    tactical: {
+      label: 'Tactical',
+      color: '#3498db',
+      sessions: [
+        {
+          name: 'Pressing & High Press',
+          drills: [
+            'Trigger-based press cues — practice 4 signals',
+            '4v4 pressing game in a tight grid',
+            'Counter-press drill: win the ball back in 5 sec',
+            'Compact defensive shape — close gaps quickly'
+          ]
+        },
+        {
+          name: 'Positional Shape & Movement',
+          drills: [
+            'Shadow play 11v0 — two formation shapes',
+            'Half-team movement patterns without the ball',
+            'Switching point of attack (wide to wide)',
+            'Defensive back-four line work & offside trap'
+          ]
+        },
+        {
+          name: 'Transition Play',
+          drills: [
+            'Fast-break 3v2 counters from own half',
+            'Defend → attack switch on coach signal',
+            'Delay & deny: 1v1 defending to channel',
+            '5v5 live transition game (small goals)'
+          ]
+        },
+        {
+          name: 'Build-Up Play',
+          drills: [
+            'GK + defenders build out of a high press',
+            'Phase play: play through all three thirds',
+            'Breaking defensive lines with vertical passes',
+            '8v6 possession game with two large goals'
+          ]
+        },
+      ]
+    },
+    physical: {
+      label: 'Physical / Fitness',
+      color: '#e67e22',
+      sessions: [
+        {
+          name: 'Speed & Agility',
+          drills: [
+            '40m sprint intervals — 6 reps, 90 sec rest',
+            'T-drill agility x8 (record best time)',
+            'Reactive acceleration: sprint on partner signal',
+            'Sprint → recover → sprint circuit (10 min)'
+          ]
+        },
+        {
+          name: 'Endurance Run',
+          drills: [
+            '30-min continuous aerobic run (conversational)',
+            'Fartlek: 1 min hard / 2 min easy x8 rounds',
+            '12-min Cooper test — track distance covered',
+            'Cool-down: 10-min easy jog + stretching'
+          ]
+        },
+        {
+          name: 'Strength & Power',
+          drills: [
+            'Bodyweight squats 4x15 (explosive up phase)',
+            'Box jumps 4x10 — stick the landing',
+            'Nordic hamstring curls 3x8 (slow & controlled)',
+            'Plank + side plank core circuit — 3 rounds'
+          ]
+        },
+        {
+          name: 'High-Intensity Intervals',
+          drills: [
+            '5x 4-min intervals at 90% max heart rate',
+            'Beep test sets — note level reached',
+            '4v4 SSG high-intensity format (3 min on/off)',
+            'Heart-rate recovery monitoring after each set'
+          ]
+        },
+      ]
+    },
+    shooting: {
+      label: 'Shooting',
+      color: '#e74c3c',
+      sessions: [
+        {
+          name: 'Finishing Clinic',
+          drills: [
+            'Volleys from low crosses — 20 reps each side',
+            'First-time finishes from cut-back passes',
+            'Receive, turn & shoot in one movement',
+            'Chip & curve shots aiming for far-top corner'
+          ]
+        },
+        {
+          name: 'Power Shooting',
+          drills: [
+            'Strike from 20–25 yards — 10 shots each foot',
+            'Half-volley technique on a bouncing ball',
+            'Low driven shots to opposite corner',
+            'Shooting under pressure from a dribble burst'
+          ]
+        },
+        {
+          name: 'One-on-One Finishing',
+          drills: [
+            'Breakaway composure drill (1v1 vs goalkeeper)',
+            'Feint then place — practice 3 different moves',
+            'Penalty kicks: 10 each, vary placement',
+            'Cut inside from wide and shoot near post'
+          ]
+        },
+        {
+          name: 'Combination Finishing',
+          drills: [
+            '2v1 into the penalty area — finish the move',
+            'Headers from wide crosses — 20 reps',
+            'Receive in tight space, control, then shoot',
+            'Overlap + cutback + one-touch finish pattern'
+          ]
+        },
+      ]
+    },
+    setpieces: {
+      label: 'Set Pieces',
+      color: '#9b59b6',
+      sessions: [
+        {
+          name: 'Attacking Set Pieces',
+          drills: [
+            '4 corner kick routines: near, far, short, flick-on',
+            'Free kick variations: bend, low drive, dummy run',
+            'Throw-in patterns in attacking & wide third',
+            'Short corner + 1-2 combinations into a cross'
+          ]
+        },
+        {
+          name: 'Defensive Set Pieces',
+          drills: [
+            'Zonal marking vs corners — 8 repetitions',
+            'Man-marking corners — communication drill',
+            'Free kick wall alignment + far-post cover',
+            'Clearance decisions under high-ball pressure'
+          ]
+        },
+      ]
+    },
+    small_sided: {
+      label: 'Small-Sided Games',
+      color: '#1abc9c',
+      sessions: [
+        {
+          name: '3v3 / 4v4 Tournament',
+          drills: [
+            'Mini-tournament round-robin format',
+            'Neutral joker player — must be involved before scoring',
+            '2-touch limit to force quick decisions',
+            'Bonus point for scoring after winning the ball high'
+          ]
+        },
+        {
+          name: '7v7 Full Session',
+          drills: [
+            'Phase of play tactical warm-up (15 min)',
+            'Two 20-min game blocks with positional tasks',
+            'Coach stops to reinforce specific movements',
+            'Group debrief: 3 tactical corrections'
+          ]
+        },
+        {
+          name: 'Possession Game',
+          drills: [
+            '8v4 keep-away in a large grid',
+            'Directional rondo with endzones to dribble into',
+            'Channel possession — 3 lanes, must use all',
+            'Pressing triggers: practice 4 cues during play'
+          ]
+        },
+      ]
+    },
+    recovery: {
+      label: 'Recovery Session',
+      color: '#7f8c8d',
+      sessions: [
+        {
+          name: 'Active Recovery Run',
+          drills: [
+            'Light 20-min jog at conversational pace',
+            'Dynamic stretching circuit (10 min)',
+            'Foam rolling: quads, hamstrings, calves (10 min)',
+            'Pool session or ice bath if available'
+          ]
+        },
+        {
+          name: 'Yoga & Flexibility Flow',
+          drills: [
+            'Hip flexor lunge hold — 90 sec each side',
+            'Hamstring & calf stretch sequence',
+            'Thoracic spine mobility: cat-cow, T-spine rotations',
+            '5-min breathing & meditation cool-down'
+          ]
+        },
+      ]
+    },
+  };
+
+  // Recovery content shown on rest days
+  const REST_DAY_RECOVERY = [
+    {
+      name: 'Foam Roll & Deep Stretch',
+      drills: [
+        'Quad & IT band foam roll — 90 sec each leg',
+        'Glute & piriformis: pigeon pose, 90 sec each side',
+        'Standing calf & Achilles stretch — 60 sec each',
+        'Hip flexor lunge hold — 60 sec each side'
+      ]
+    },
+    {
+      name: 'Yoga Flow for Athletes',
+      drills: [
+        'Sun salutation x5 (slow & controlled)',
+        'Warrior I → Warrior II — 1 min each side',
+        'Seated forward fold & butterfly stretch',
+        'Supine spinal twist — 90 sec each side'
+      ]
+    },
+    {
+      name: 'Light Active Recovery',
+      drills: [
+        '15–20 min easy walk or very light jog',
+        'Leg swings — forward/back & side-to-side, 20 each',
+        'Hip circles and ankle rotations — 2 min',
+        'Neck & shoulder mobility rolls — 2 min'
+      ]
+    },
+    {
+      name: 'Cold Therapy & Hydration',
+      drills: [
+        '10-min ice pack on quads & hamstrings',
+        'Contrast shower: 3 min hot / 1 min cold × 3',
+        'Drink 500 ml water + electrolytes',
+        'Compression socks for 1–2 hours after'
+      ]
+    },
+    {
+      name: 'Mental Recovery & Visualization',
+      drills: [
+        '5-min visualization: see yourself executing drills perfectly',
+        'Watch 15 min of match footage for tactics',
+        'Journal: write 3 wins from your last session',
+        'Deep breathing: 4-7-8 technique, 5 cycles'
+      ]
+    },
+    {
+      name: 'Sleep & Nutrition Focus',
+      drills: [
+        'Target 8–9 hours of sleep tonight',
+        'High-protein meal within 2 hours of last session',
+        'Reduce screen time 1 hour before bed',
+        'Magnesium supplement for muscle recovery'
+      ]
+    },
+  ];
+
+  const POSITION_OVERRIDES = {
+    goalkeeper: ['technical', 'physical', 'setpieces'],
+    defender: ['tactical', 'physical', 'setpieces'],
+    midfielder: ['technical', 'passing', 'tactical'],
+    forward: ['shooting', 'technical', 'small_sided'],
+  };
+
+  const ALL_FOCUS_KEYS = Object.keys(SESSIONS);
+
+  const FOCUS_LABELS = {
+    auto: 'Auto (random)',
+    technical: 'Technical / Dribbling',
+    passing: 'Passing',
+    tactical: 'Tactical',
+    physical: 'Physical / Fitness',
+    shooting: 'Shooting',
+    setpieces: 'Set Pieces',
+    small_sided: 'Small-Sided Games',
+    recovery: 'Recovery Session',
+  };
+
+  // ── State ───────────────────────────────────────────────────────────────────
+
+  let weekOffset = 0;
+  let lastSchedule = null;
+  let dailyFocusAssignment = {}; // { dayIndex: focusKey | 'auto' }
+
+  // ── Day buttons & daily focus UI ────────────────────────────────────────────
+
+  document.querySelectorAll('.day-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('active');
+      updateDailyFocusSection();
+    });
+  });
+
+  function getSelectedDays() {
+    return [...document.querySelectorAll('.day-btn.active')].map(b => +b.dataset.day);
+  }
+
+  function updateDailyFocusSection() {
+    const selectedDays = getSelectedDays();
+    const section = document.getElementById('dailyFocusSection');
+    const grid = document.getElementById('dailyFocusGrid');
+
+    if (selectedDays.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    section.style.display = 'block';
+
+    const DAY_NAMES_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    // Prune removed days, keep existing assignments
+    const pruned = {};
+    selectedDays.forEach(d => {
+      pruned[d] = dailyFocusAssignment[d] || 'auto';
+    });
+    dailyFocusAssignment = pruned;
+
+    const optionsHtml = Object.entries(FOCUS_LABELS)
+      .map(([k, v]) => `<option value="${k}">${v}</option>`)
+      .join('');
+
+    grid.innerHTML = selectedDays
+      .slice()
+      .sort((a, b) => {
+        // Sort Mon–Sun (1..6, 0) so 0 (Sun) goes last
+        const order = [1,2,3,4,5,6,0];
+        return order.indexOf(a) - order.indexOf(b);
+      })
+      .map(d => `
+        <div class="daily-focus-row">
+          <span class="day-focus-label">${DAY_NAMES_FULL[d]}</span>
+          <select class="focus-select" data-day="${d}" onchange="dailyFocusAssignment[${d}] = this.value">
+            ${optionsHtml}
+          </select>
+        </div>
+      `).join('');
+
+    // Restore selections
+    selectedDays.forEach(d => {
+      const sel = grid.querySelector(`.focus-select[data-day="${d}"]`);
+      if (sel) sel.value = dailyFocusAssignment[d] || 'auto';
+    });
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+
+  function getMonday(offset = 0) {
+    const d = new Date();
+    const day = d.getDay();
+    const diff = (day === 0) ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff + offset * 7);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function seededRandom(seed) {
+    let s = seed;
+    return () => {
+      s = (s * 1664525 + 1013904223) & 0xffffffff;
+      return (s >>> 0) / 0xffffffff;
+    };
+  }
+
+  // ── Schedule generation ─────────────────────────────────────────────────────
+
+  function pickSession(focusAreas, rand, used) {
+    const shuffled = [...focusAreas].sort(() => rand() - 0.5);
+    for (const f of shuffled) {
+      const pool = SESSIONS[f]?.sessions ?? [];
+      for (const s of pool) {
+        const key = f + ':' + s.name;
+        if (!used.has(key)) { used.add(key); return { ...s, type: f, label: SESSIONS[f].label, color: SESSIONS[f].color }; }
+      }
+    }
+    // fallback: allow repeats
+    const f = shuffled[0];
+    const pool = SESSIONS[f]?.sessions ?? [];
+    const s = pool[Math.floor(rand() * pool.length)];
+    return { ...s, type: f, label: SESSIONS[f].label, color: SESSIONS[f].color };
+  }
+
+  function buildWeekSchedule(trainingDays, defaultFocusAreas, duration, seed) {
+    const rand = seededRandom(seed);
+    const used = new Set();
+    const schedule = {};
+    for (const d of trainingDays) {
+      const assigned = dailyFocusAssignment[d];
+      const areasForDay = (assigned && assigned !== 'auto')
+        ? [assigned]
+        : defaultFocusAreas;
+      schedule[d] = pickSession(areasForDay, rand, used);
+      schedule[d].duration = duration;
+    }
+    return schedule;
+  }
+
+  // ── Render ──────────────────────────────────────────────────────────────────
+
+  function renderWeek() {
+    const { trainingDays, focusAreas, duration } = lastSchedule;
+    const monday = getMonday(weekOffset);
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const seed = Math.floor(monday.getTime() / 86400000);
+    const daySchedule = buildWeekSchedule(trainingDays, focusAreas, duration, seed);
+
+    // Week label
+    const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+    document.getElementById('weekLabel').textContent =
+      `Week of ${formatDate(monday)} – ${formatDate(sunday)}`;
+
+    // Stats
+    const sessions = trainingDays.length;
+    const totalMins = sessions * duration;
+    document.getElementById('statsBar').innerHTML = `
+      <div class="stat"><div class="val">${sessions}</div><div class="lbl">Sessions</div></div>
+      <div class="stat"><div class="val">${totalMins}</div><div class="lbl">Total Minutes</div></div>
+      <div class="stat"><div class="val">${(totalMins/60).toFixed(1)}</div><div class="lbl">Total Hours</div></div>
+      <div class="stat"><div class="val">${7 - sessions}</div><div class="lbl">Rest Days</div></div>
+    `;
+
+    const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < 7; i++) {
+      const dayIdx = (i + 1) % 7;
+      const date = new Date(monday); date.setDate(monday.getDate() + i);
+      const isTrain = trainingDays.includes(dayIdx);
+      const isToday = date.getTime() === today.getTime();
+
+      const card = document.createElement('div');
+      card.className = `day-card ${isTrain ? 'training-day' : 'rest-day'} ${isToday ? 'today' : ''}`;
+
+      if (isTrain) {
+        const sess = daySchedule[dayIdx];
+        const drillsHtml = sess.drills.map(d => `<li>${d}</li>`).join('');
+        const borderColor = sess.color || '#2ecc71';
+        card.style.borderTopColor = borderColor;
+        card.innerHTML = `
+          <div class="day-name">${DAY_NAMES[dayIdx]}</div>
+          <div class="day-date">${formatDate(date)}</div>
+          <div class="session-block" style="border-left-color:${borderColor}; background:${borderColor}18">
+            <div class="session-type" style="color:${borderColor}">${sess.label}</div>
+            <div class="session-name">${sess.name}</div>
+            <div class="session-duration">${sess.duration} min</div>
+            <ul class="drills-list training">${drillsHtml}</ul>
+          </div>
+        `;
+      } else {
+        // Pick a recovery session based on the absolute day index for variety
+        const absDay = Math.floor(date.getTime() / 86400000);
+        const rec = REST_DAY_RECOVERY[absDay % REST_DAY_RECOVERY.length];
+        const recDrillsHtml = rec.drills.map(d => `<li>${d}</li>`).join('');
+        card.innerHTML = `
+          <div class="day-name">${DAY_NAMES[dayIdx]}</div>
+          <div class="day-date">${formatDate(date)}</div>
+          <div class="recovery-block">
+            <div class="recovery-type">Recovery</div>
+            <div class="recovery-name">${rec.name}</div>
+            <ul class="drills-list recovery-drills">${recDrillsHtml}</ul>
+          </div>
+        `;
+      }
+
+      grid.appendChild(card);
+    }
+  }
+
+  function changeWeek(dir) {
+    weekOffset += dir;
+    renderWeek();
+  }
+
+  function generateSchedule() {
+    const trainingDays = getSelectedDays();
+    const duration = Math.max(30, Math.min(180, +document.getElementById('sessionDuration').value || 90));
+    const position = document.getElementById('position').value;
+
+    if (trainingDays.length === 0) {
+      alert('Please select at least one training day.');
+      return;
+    }
+
+    // Default focus pool for "Auto" days
+    let focusAreas = ALL_FOCUS_KEYS.filter(k => k !== 'recovery');
+
+    if (position !== 'all') {
+      const preferred = POSITION_OVERRIDES[position] || [];
+      focusAreas = [...new Set([...preferred, ...focusAreas])];
+    }
+
+    const phase = document.getElementById('seasonPhase').value;
+    if (phase === 'preseason' && !focusAreas.includes('physical')) focusAreas.unshift('physical');
+    if (phase === 'offseason' && !focusAreas.includes('recovery')) focusAreas.push('recovery');
+
+    lastSchedule = { trainingDays, focusAreas, duration };
+    weekOffset = 0;
+
+    document.getElementById('scheduleOutput').style.display = 'block';
+    document.getElementById('scheduleOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    renderWeek();
+  }
+
+  // Initialize daily focus section for default selected days
+  updateDailyFocusSection();
+</script>
+</body>
+</html>
